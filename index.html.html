@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="tk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CO₂ Gazlaşdyrma we Basyş Kalkulýatory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        /* Custom sleek range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color, #2563eb);
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-color, #2563eb);
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.15s ease;
+        }
+        .tab-active {
+            background-color: #ffffff;
+            color: #0f172a;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-12" style="--accent-color: #b91c1c;">
+
+    <!-- Header -->
+    <header class="bg-slate-900 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
+                    <!-- Bubble / CO2 Icon -->
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="9" cy="14" r="5"></circle>
+                        <circle cx="17" cy="8" r="3"></circle>
+                        <circle cx="16" cy="17" r="2"></circle>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">CO₂ Gazlaşdyrma Kalkulýatory</h1>
+                    <p class="text-xs sm:text-sm text-slate-400">Içgi önümçiligi we laboratoriýa hil gözegçiligi üçin hasaplaýjy</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 text-xs bg-slate-800/80 border border-slate-700 px-3 py-2 rounded-lg text-slate-300">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>Genri kanuny &amp; Brix düzedişli model</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
+
+        <!-- Beverage Presets -->
+        <section aria-label="Içgi görnüşini saýlaň">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-500">1. Içginiň görnüşini saýlaň</h2>
+                <span id="preset-info-badge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-red-100 text-red-800">
+                    Kola standarty: 6,5 – 7,5 g/l
+                </span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="beverage-buttons">
+                <!-- Cola -->
+                <button type="button" data-drink="cola" class="drink-btn group text-left p-3.5 rounded-2xl border-2 border-red-600 bg-white shadow-sm transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="w-3.5 h-3.5 rounded-full bg-red-700"></span>
+                        <span class="text-[11px] font-semibold text-slate-400">11,0 °Bx</span>
+                    </div>
+                    <div class="font-bold text-slate-900 text-sm sm:text-base">Kola</div>
+                    <div class="text-xs text-slate-500 mt-0.5">6,5–7,5 g/l</div>
+                </button>
+
+                <!-- Sprite -->
+                <button type="button" data-drink="sprite" class="drink-btn group text-left p-3.5 rounded-2xl border-2 border-transparent bg-white hover:border-slate-300 shadow-sm transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="w-3.5 h-3.5 rounded-full bg-emerald-500"></span>
+                        <span class="text-[11px] font-semibold text-slate-400">10,5 °Bx</span>
+                    </div>
+                    <div class="font-bold text-slate-900 text-sm sm:text-base">Spraýt</div>
+                    <div class="text-xs text-slate-500 mt-0.5">6,5–7,5 g/l</div>
+                </button>
+
+                <!-- Fanta -->
+                <button type="button" data-drink="fanta" class="drink-btn group text-left p-3.5 rounded-2xl border-2 border-transparent bg-white hover:border-slate-300 shadow-sm transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="w-3.5 h-3.5 rounded-full bg-orange-500"></span>
+                        <span class="text-[11px] font-semibold text-slate-400">12,2 °Bx</span>
+                    </div>
+                    <div class="font-bold text-slate-900 text-sm sm:text-base">Fanta</div>
+                    <div class="text-xs text-slate-500 mt-0.5">4,5–5,5 g/l</div>
+                </button>
+
+                <!-- Energy Drink -->
+                <button type="button" data-drink="energy" class="drink-btn group text-left p-3.5 rounded-2xl border-2 border-transparent bg-white hover:border-slate-300 shadow-sm transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="w-3.5 h-3.5 rounded-full bg-amber-500"></span>
+                        <span class="text-[11px] font-semibold text-slate-400">11,5 °Bx</span>
+                    </div>
+                    <div class="font-bold text-slate-900 text-sm sm:text-base">Energetik</div>
+                    <div class="text-xs text-slate-500 mt-0.5">5,5–6,5 g/l</div>
+                </button>
+
+                <!-- Custom -->
+                <button type="button" data-drink="custom" class="drink-btn col-span-2 sm:col-span-1 group text-left p-3.5 rounded-2xl border-2 border-transparent bg-white hover:border-slate-300 shadow-sm transition-all">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="w-3.5 h-3.5 rounded-full bg-blue-600"></span>
+                        <span class="text-[11px] font-semibold text-slate-400">Erkin</span>
+                    </div>
+                    <div class="font-bold text-slate-900 text-sm sm:text-base">Özbaşdak</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Islendik sazlama</div>
+                </button>
+            </div>
+        </section>
+
+        <!-- Calculation Mode Switcher -->
+        <div class="bg-slate-200/80 p-1.5 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-w-2xl">
+            <button type="button" id="mode-lab-btn" class="tab-active py-2.5 px-4 rounded-xl text-sm font-semibold transition-all flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                </svg>
+                <span>1. Laboratoriýa Ölçegi (Basyş → CO₂)</span>
+            </button>
+            <button type="button" id="mode-sat-btn" class="py-2.5 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                </svg>
+                <span>2. Saturator Sazlamasy (CO₂ → Basyş)</span>
+            </button>
+        </div>
+
+        <!-- Main Calculator Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left Column: Inputs -->
+            <div class="lg:col-span-6 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6 space-y-6">
+                <div class="border-b border-slate-100 pb-3">
+                    <h3 id="input-panel-title" class="text-base font-bold text-slate-900">Ölçeg görkezijilerini giriziň</h3>
+                    <p id="input-panel-desc" class="text-xs text-slate-500 mt-0.5">Çüýşedäki manometr basyşyny, suwuklygyň temperaturasyny we Brix derejesini saýlaň.</p>
+                </div>
+
+                <!-- Mode 1 Input: Manometer Pressure -->
+                <div id="pressure-input-group" class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="pressure-num" class="text-sm font-semibold text-slate-700">Manometr basyşy (bar)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="pressure-num" min="0" max="6" step="0.05" value="2.50"
+                                class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="text-xs font-semibold text-slate-500 w-7">bar</span>
+                        </div>
+                    </div>
+                    <input type="range" id="pressure-slider" min="0" max="6" step="0.05" value="2.50" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                        <span>0,0 bar</span>
+                        <span>1,5 bar</span>
+                        <span>3,0 bar</span>
+                        <span>4,5 bar</span>
+                        <span>6,0 bar</span>
+                    </div>
+                </div>
+
+                <!-- Mode 2 Input: Desired CO2 (Hidden in Mode 1) -->
+                <div id="target-co2-group" class="hidden space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="co2-num" class="text-sm font-semibold text-slate-700">Maksat edilýän CO₂ mukdary (g/l)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="co2-num" min="1.0" max="11.0" step="0.1" value="7.0"
+                                class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="text-xs font-semibold text-slate-500 w-7">g/l</span>
+                        </div>
+                    </div>
+                    <input type="range" id="co2-slider" min="1.0" max="11.0" step="0.1" value="7.0" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                        <span>2,0 g/l (1,0 GV)</span>
+                        <span>5,0 g/l (2,5 GV)</span>
+                        <span>7,0 g/l (3,5 GV)</span>
+                        <span>10,0 g/l (5,1 GV)</span>
+                    </div>
+                </div>
+
+                <!-- Temperature Input -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="temp-num" class="text-sm font-semibold text-slate-700">Suwuklygyň temperaturasy (°C)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="temp-num" min="0" max="30" step="0.5" value="10.0"
+                                class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="text-xs font-semibold text-slate-500 w-7">°C</span>
+                        </div>
+                    </div>
+                    <input type="range" id="temp-slider" min="0" max="30" step="0.5" value="10.0" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                        <span>0 °C (Buzly)</span>
+                        <span>6 °C (Saturator)</span>
+                        <span>15 °C</span>
+                        <span>20 °C (Otag)</span>
+                        <span>30 °C</span>
+                    </div>
+                </div>
+
+                <!-- Brix Input -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <label for="brix-num" class="text-sm font-semibold text-slate-700">Şeker mukdary — Brix (°Bx)</label>
+                        <div class="flex items-center gap-1.5">
+                            <input type="number" id="brix-num" min="0" max="20" step="0.1" value="11.0"
+                                class="w-24 text-right font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span class="text-xs font-semibold text-slate-500 w-7">°Bx</span>
+                        </div>
+                    </div>
+                    <input type="range" id="brix-slider" min="0" max="20" step="0.1" value="11.0" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-medium">
+                        <span>0 °Bx (Suw/Zero)</span>
+                        <span>5 °Bx</span>
+                        <span>11 °Bx (Kola)</span>
+                        <span>15 °Bx</span>
+                        <span>20 °Bx</span>
+                    </div>
+                </div>
+
+                <!-- Quick Reset Button -->
+                <div class="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
+                    <span id="k-factors-display">Koeffisientler: K_Brix = 0,918 | P_abs = 3,51 bar</span>
+                    <button type="button" id="reset-btn" class="font-semibold text-blue-600 hover:text-blue-800 px-2.5 py-1.5 rounded-lg hover:bg-blue-50 transition-colors">
+                        Adaty bahalara gaýtar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="lg:col-span-6 space-y-6">
+
+                <!-- Primary Result Card -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-bold text-slate-900" id="result-card-title">Hasaplanan CO₂ Mukdary</h3>
+                        <span id="status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                            Kadaly (Standarta laýyk)
+                        </span>
+                    </div>
+
+                    <!-- Mode 1 Results View -->
+                    <div id="lab-results-view" class="space-y-5">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Massa konsentrasiýasy</div>
+                                <div class="mt-1 flex items-baseline gap-1.5">
+                                    <span id="res-gl" class="text-3xl sm:text-4xl font-extrabold text-slate-900">6,78</span>
+                                    <span class="text-sm font-bold text-slate-500">g/l</span>
+                                </div>
+                                <div class="text-xs text-slate-400 mt-1" id="res-kg-m3">6,78 kg / 1000 L</div>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Göwrümleýin gaz</div>
+                                <div class="mt-1 flex items-baseline gap-1.5">
+                                    <span id="res-gv" class="text-3xl sm:text-4xl font-extrabold text-blue-600">3,43</span>
+                                    <span class="text-sm font-bold text-slate-500">GV</span>
+                                </div>
+                                <div class="text-xs text-slate-400 mt-1">1 GV = 1,977 g/l CO₂</div>
+                            </div>
+                        </div>
+
+                        <!-- Standard Range Visual Bar -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70 space-y-2.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-slate-600" id="range-label">Kola üçin standart aralyk:</span>
+                                <span class="font-bold text-slate-800" id="range-values">6,50 – 7,50 g/l</span>
+                            </div>
+                            <div class="relative h-4 bg-slate-200 rounded-full overflow-hidden">
+                                <!-- Target zone highlight -->
+                                <div id="target-zone-bar" class="absolute top-0 bottom-0 bg-emerald-400/40 border-x-2 border-emerald-600" style="left: 55%; width: 15%;"></div>
+                                <!-- Current indicator needle -->
+                                <div id="current-marker" class="absolute top-0 bottom-0 w-1.5 bg-slate-900 rounded-full shadow transition-all duration-200" style="left: 62%;"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                                <span>0 g/l</span>
+                                <span>3,0 g/l</span>
+                                <span>6,0 g/l</span>
+                                <span>9,0 g/l</span>
+                                <span>11,0 g/l</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mode 2 Results View (Saturator Pressure) -->
+                    <div id="sat-results-view" class="hidden space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                                <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide">Deňagramlylyk basyşy</div>
+                                <div class="mt-1 flex items-baseline gap-1.5">
+                                    <span id="res-eq-bar" class="text-3xl sm:text-4xl font-extrabold text-slate-900">2,62</span>
+                                    <span class="text-sm font-bold text-slate-500">bar</span>
+                                </div>
+                                <div class="text-xs text-slate-400 mt-1" id="res-target-gv-sub">Maksat: 3,54 GV</div>
+                            </div>
+
+                            <div class="bg-blue-50/80 border border-blue-200 rounded-2xl p-4">
+                                <div class="text-xs font-semibold text-blue-800 uppercase tracking-wide">Saturator işçi basyşy</div>
+                                <div class="mt-1 flex items-baseline gap-1.5">
+                                    <span id="res-op-bar" class="text-3xl sm:text-4xl font-extrabold text-blue-700">3,32</span>
+                                    <span class="text-sm font-bold text-blue-600">bar</span>
+                                </div>
+                                <div class="text-xs text-blue-700/80 mt-1">+0,70 bar ýol ýitgisi goşulan</div>
+                            </div>
+                        </div>
+
+                        <!-- Production Batch CO2 Consumption -->
+                        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/70">
+                            <div class="text-xs font-bold text-slate-700 uppercase tracking-wide mb-2.5">Önümçilik üçin suwuk CO₂ sarp edilişi (~15% ýitgi bilen)</div>
+                            <div class="grid grid-cols-2 gap-3 text-sm">
+                                <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                                    <div class="text-xs text-slate-500">1 000 litr (1 tonna) üçin:</div>
+                                    <div class="font-extrabold text-slate-900 text-lg mt-0.5" id="res-co2-1t">8,05 kg</div>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-slate-200/70">
+                                    <div class="text-xs text-slate-500">10 000 litr (10 tonna) üçin:</div>
+                                    <div class="font-extrabold text-slate-900 text-lg mt-0.5" id="res-co2-10t">80,5 kg</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Practical Tip Box -->
+                    <div id="advice-box" class="mt-5 p-3.5 rounded-xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900 leading-relaxed flex gap-2.5">
+                        <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span id="advice-text">Kola üçin gazlaşdyrma derejesi kadaly çäkde. Saturatorda suwuň temperaturasyny 4–6 °C aralygynda saklamak gazyň durnukly eremegini üpjün edýär.</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Reference Matrix Table for Selected Drink & Brix -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900" id="matrix-title">Tiz gözegçilik tablisasy (11,0 °Bx üçin CO₂ g/l)</h3>
+                    <p class="text-xs text-slate-500">Saýlanan Brix derejesinde dürli temperatura we manometr basyşlary üçin erän CO₂ mukdary (g/l)</p>
+                </div>
+                <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-lg self-start sm:self-auto">
+                    Bellik: Ýaşyl öýjükler saýlanan içginiň standartyna gabat gelýär
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-xs sm:text-sm text-center border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 font-bold">
+                            <th class="p-2.5 text-left rounded-tl-xl border-b border-slate-200">Temp \ Basyş</th>
+                            <th class="p-2.5 border-b border-slate-200">1,0 bar</th>
+                            <th class="p-2.5 border-b border-slate-200">1,5 bar</th>
+                            <th class="p-2.5 border-b border-slate-200">2,0 bar</th>
+                            <th class="p-2.5 border-b border-slate-200">2,5 bar</th>
+                            <th class="p-2.5 border-b border-slate-200">3,0 bar</th>
+                            <th class="p-2.5 border-b border-slate-200">3,5 bar</th>
+                            <th class="p-2.5 rounded-tr-xl border-b border-slate-200">4,0 bar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="matrix-body" class="divide-y divide-slate-100">
+                        <!-- Dynamically populated rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Beverage presets configuration
+        const DRINKS = {
+            cola: {
+                name: 'Kola',
+                brix: 11.0,
+                targetGL: 7.0,
+                minGL: 6.5,
+                maxGL: 7.5,
+                defaultTemp: 10.0,
+                defaultBar: 2.55,
+                accent: '#b91c1c',
+                borderClass: 'border-red-600',
+                badgeBg: 'bg-red-100',
+                badgeText: 'text-red-800'
+            },
+            sprite: {
+                name: 'Spraýt',
+                brix: 10.5,
+                targetGL: 7.0,
+                minGL: 6.5,
+                maxGL: 7.5,
+                defaultTemp: 10.0,
+                defaultBar: 2.50,
+                accent: '#059669',
+                borderClass: 'border-emerald-600',
+                badgeBg: 'bg-emerald-100',
+                badgeText: 'text-emerald-800'
+            },
+            fanta: {
+                name: 'Fanta',
+                brix: 12.2,
+                targetGL: 5.0,
+                minGL: 4.5,
+                maxGL: 5.5,
+                defaultTemp: 10.0,
+                defaultBar: 1.60,
+                accent: '#ea580c',
+                borderClass: 'border-orange-500',
+                badgeBg: 'bg-orange-100',
+                badgeText: 'text-orange-800'
+            },
+            energy: {
+                name: 'Energetik',
+                brix: 11.5,
+                targetGL: 6.0,
+                minGL: 5.5,
+                maxGL: 6.5,
+                defaultTemp: 10.0,
+                defaultBar: 2.10,
+                accent: '#d97706',
+                borderClass: 'border-amber-500',
+                badgeBg: 'bg-amber-100',
+                badgeText: 'text-amber-800'
+            },
+            custom: {
+                name: 'Özbaşdak içgi',
+                brix: 10.0,
+                targetGL: 6.5,
+                minGL: 5.5,
+                maxGL: 7.5,
+                defaultTemp: 10.0,
+                defaultBar: 2.30,
+                accent: '#2563eb',
+                borderClass: 'border-blue-600',
+                badgeBg: 'bg-blue-100',
+                badgeText: 'text-blue-800'
+            }
+        };
+
+        // Application State
+        let state = {
+            drinkKey: 'cola',
+            mode: 'lab', // 'lab' or 'sat'
+            pressure: 2.55,
+            targetGL: 7.0,
+            temp: 10.0,
+            brix: 11.0
+        };
+
+        // Constants for CO2 physics (Henry's Law + Zahm & Nagel empirical fit)
+        const P_ATM = 1.01325; // bar
+        const CO2_DENSITY_FACTOR = 1.977; // g/L per 1 GV (at 0°C, 1 atm)
+
+        /**
+         * Calculates solubility coefficient K_T (GV per bar of absolute pressure in pure water)
+         * Calibrated to match standard beverage carbonation tables (ASBC / Zahm & Nagel):
+         * ~1.48 at 4°C, ~1.22 at 10°C, ~1.03 at 15°C, ~0.88 at 20°C
+         */
+        function getSolubilityKT(tempC) {
+            const tempK = tempC + 273.15;
+            return 0.878 * Math.exp(2400 * (1 / tempK - 1 / 293.15));
+        }
+
+        /**
+         * Sugar (Brix) correction factor: each 10 °Bx reduces CO2 solubility by ~7.5%
+         */
+        function getBrixFactor(brix) {
+            return Math.max(0.5, 1 - (0.0075 * brix));
+        }
+
+        /**
+         * Forward calculation: Gauge Pressure (bar), Temp (°C), Brix (°Bx) -> { gv, gl, kBrix, pAbs }
+         */
+        function calculateFromPressure(gaugeBar, tempC, brix) {
+            const pAbs = Math.max(0, gaugeBar) + P_ATM;
+            const kT = getSolubilityKT(tempC);
+            const kBrix = getBrixFactor(brix);
+            const gv = pAbs * kT * kBrix;
+            const gl = gv * CO2_DENSITY_FACTOR;
+            return { gv, gl, kBrix, pAbs };
+        }
+
+        /**
+         * Inverse calculation: Target CO2 (g/l), Temp (°C), Brix (°Bx) -> { eqBar, opBar, gv, kBrix }
+         */
+        function calculateRequiredPressure(targetGL, tempC, brix) {
+            const gv = targetGL / CO2_DENSITY_FACTOR;
+            const kT = getSolubilityKT(tempC);
+            const kBrix = getBrixFactor(brix);
+            const pAbs = gv / (kT * kBrix);
+            const eqBar = Math.max(0, pAbs - P_ATM);
+            const opBar = eqBar + 0.70; // Standard +0.7 bar counter-pressure & line loss buffer
+            return { eqBar, opBar, gv, kBrix };
+        }
+
+        // Format helper with comma decimal separator for Turkmen locale style
+        function fmt(num, decimals = 2) {
+            return num.toFixed(decimals).replace('.', ',');
+        }
+
+        // DOM Elements
+        const els = {
+            drinkBtns: document.querySelectorAll('.drink-btn'),
+            presetInfoBadge: document.getElementById('preset-info-badge'),
+            modeLabBtn: document.getElementById('mode-lab-btn'),
+            modeSatBtn: document.getElementById('mode-sat-btn'),
+            inputPanelTitle: document.getElementById('input-panel-title'),
+            inputPanelDesc: document.getElementById('input-panel-desc'),
+            pressureGroup: document.getElementById('pressure-input-group'),
+            targetCo2Group: document.getElementById('target-co2-group'),
+            pressureNum: document.getElementById('pressure-num'),
+            pressureSlider: document.getElementById('pressure-slider'),
+            co2Num: document.getElementById('co2-num'),
+            co2Slider: document.getElementById('co2-slider'),
+            tempNum: document.getElementById('temp-num'),
+            tempSlider: document.getElementById('temp-slider'),
+            brixNum: document.getElementById('brix-num'),
+            brixSlider: document.getElementById('brix-slider'),
+            kFactorsDisplay: document.getElementById('k-factors-display'),
+            resetBtn: document.getElementById('reset-btn'),
+            resultCardTitle: document.getElementById('result-card-title'),
+            statusPill: document.getElementById('status-pill'),
+            labResultsView: document.getElementById('lab-results-view'),
+            satResultsView: document.getElementById('sat-results-view'),
+            resGl: document.getElementById('res-gl'),
+            resKgM3: document.getElementById('res-kg-m3'),
+            resGv: document.getElementById('res-gv'),
+            rangeLabel: document.getElementById('range-label'),
+            rangeValues: document.getElementById('range-values'),
+            targetZoneBar: document.getElementById('target-zone-bar'),
+            currentMarker: document.getElementById('current-marker'),
+            resEqBar: document.getElementById('res-eq-bar'),
+            resTargetGvSub: document.getElementById('res-target-gv-sub'),
+            resOpBar: document.getElementById('res-op-bar'),
+            resCo21t: document.getElementById('res-co2-1t'),
+            resCo210t: document.getElementById('res-co2-10t'),
+            adviceBox: document.getElementById('advice-box'),
+            adviceText: document.getElementById('advice-text'),
+            matrixTitle: document.getElementById('matrix-title'),
+            matrixBody: document.getElementById('matrix-body')
+        };
+
+        // Sync inputs and recalculate
+        function updateUI() {
+            const drink = DRINKS[state.drinkKey];
+
+            // Update CSS accent color
+            document.body.style.setProperty('--accent-color', drink.accent);
+
+            // Sync input fields
+            els.pressureNum.value = state.pressure.toFixed(2);
+            els.pressureSlider.value = state.pressure;
+            els.co2Num.value = state.targetGL.toFixed(1);
+            els.co2Slider.value = state.targetGL;
+            els.tempNum.value = state.temp.toFixed(1);
+            els.tempSlider.value = state.temp;
+            els.brixNum.value = state.brix.toFixed(1);
+            els.brixSlider.value = state.brix;
+
+            // Update preset badge
+            els.presetInfoBadge.textContent = `${drink.name} standarty: ${fmt(drink.minGL, 1)} – ${fmt(drink.maxGL, 1)} g/l`;
+            els.presetInfoBadge.className = `text-xs font-medium px-2.5 py-1 rounded-full ${drink.badgeBg} ${drink.badgeText}`;
+
+            if (state.mode === 'lab') {
+                const res = calculateFromPressure(state.pressure, state.temp, state.brix);
+                els.resGl.textContent = fmt(res.gl, 2);
+                els.resKgM3.textContent = `${fmt(res.gl, 2)} kg / 1000 L`;
+                els.resGv.textContent = fmt(res.gv, 2);
+                els.kFactorsDisplay.textContent = `Düzediş: K_Brix = ${fmt(res.kBrix, 3)} | Absolýut basyş = ${fmt(res.pAbs, 2)} bar`;
+
+                // Update range bar (0 to 11 g/l scale)
+                const maxScale = 11.0;
+                const minPct = Math.min(100, Math.max(0, (drink.minGL / maxScale) * 100));
+                const maxPct = Math.min(100, Math.max(0, (drink.maxGL / maxScale) * 100));
+                const curPct = Math.min(99, Math.max(1, (res.gl / maxScale) * 100));
+
+                els.rangeLabel.textContent = `${drink.name} üçin standart aralyk:`;
+                els.rangeValues.textContent = `${fmt(drink.minGL, 2)} – ${fmt(drink.maxGL, 2)} g/l`;
+                els.targetZoneBar.style.left = `${minPct}%`;
+                els.targetZoneBar.style.width = `${Math.max(2, maxPct - minPct)}%`;
+                els.currentMarker.style.left = `${curPct}%`;
+
+                // Evaluate status against standard
+                if (res.gl < drink.minGL - 0.05) {
+                    els.statusPill.textContent = 'Pes gazlaşdyrylan';
+                    els.statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+                    els.adviceText.textContent = `Hasaplanan CO₂ mukdary (${fmt(res.gl, 2)} g/l) ${drink.name} standartyndan pes. Saturator basyşyny ýokarlandyryň ýa-da suwuklygy has gowy sowadyň (4–6 °C).`;
+                } else if (res.gl > drink.maxGL + 0.05) {
+                    els.statusPill.textContent = 'Ýokary gazlaşdyrylan';
+                    els.statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-800';
+                    els.adviceText.textContent = `Hasaplanan CO₂ mukdary (${fmt(res.gl, 2)} g/l) ${drink.name} standartyndan ýokary. Guýulýan wagty aşa köpürjikleme we çüýşe deformasiýasy döräp biler.`;
+                } else {
+                    els.statusPill.textContent = 'Kadaly (Standarta laýyk)';
+                    els.statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+                    els.adviceText.textContent = `Ajaýyp! ${fmt(res.gl, 2)} g/l (${fmt(res.gv, 2)} GV) görkezijisi ${drink.name} önümçilik standartyna doly laýyk gelýär.`;
+                }
+            } else {
+                // Saturator pressure calculation mode
+                const res = calculateRequiredPressure(state.targetGL, state.temp, state.brix);
+                els.resEqBar.textContent = fmt(res.eqBar, 2);
+                els.resTargetGvSub.textContent = `Maksat: ${fmt(res.gv, 2)} GV (${fmt(state.targetGL, 1)} g/l)`;
+                els.resOpBar.textContent = fmt(res.opBar, 2);
+                els.kFactorsDisplay.textContent = `Düzediş: K_Brix = ${fmt(res.kBrix, 3)} | Talap edilýän GV = ${fmt(res.gv, 2)}`;
+
+                // CO2 consumption with 15% production purging/snifting loss factor
+                const kgPer1000L = (state.targetGL * 1.15);
+                els.resCo21t.textContent = `${fmt(kgPer1000L, 2)} kg`;
+                els.resCo210t.textContent = `${fmt(kgPer1000L * 10, 1)} kg`;
+
+                els.statusPill.textContent = `Işçi basyş: ${fmt(res.opBar, 2)} bar`;
+                els.statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-800';
+                els.adviceText.textContent = `${fmt(state.temp, 1)} °C temperaturada ${fmt(state.targetGL, 1)} g/l CO₂ eretmek üçin deňagramlylyk basyşy ${fmt(res.eqBar, 2)} bar. Guýujy maşyna çenli gaz ýitgisiniň öňüni almak üçin saturatory ${fmt(res.opBar, 2)} bar basyşda saklaň.`;
+            }
+
+            renderMatrix();
+        }
+
+        // Render quick-reference table for current Brix
+        function renderMatrix() {
+            const drink = DRINKS[state.drinkKey];
+            const temps = [4, 6, 8, 10, 15, 20];
+            const bars = [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0];
+
+            els.matrixTitle.textContent = `Tiz gözegçilik tablisasy (${fmt(state.brix, 1)} °Bx üçin CO₂ g/l)`;
+
+            let html = '';
+            temps.forEach(t => {
+                html += `<tr class="hover:bg-slate-50 transition-colors">`;
+                html += `<td class="p-2.5 text-left font-bold text-slate-700 bg-slate-50/60">${t} °C</td>`;
+                bars.forEach(b => {
+                    const { gl } = calculateFromPressure(b, t, state.brix);
+                    const inTarget = gl >= drink.minGL && gl <= drink.maxGL;
+                    const cellClass = inTarget
+                        ? 'bg-emerald-100/80 text-emerald-900 font-bold'
+                        : 'text-slate-600';
+                    html += `<td class="p-2.5 ${cellClass}">${fmt(gl, 2)}</td>`;
+                });
+                html += `</tr>`;
+            });
+            els.matrixBody.innerHTML = html;
+        }
+
+        // Switch Drink Preset
+        function selectDrink(key) {
+            state.drinkKey = key;
+            const drink = DRINKS[key];
+            state.brix = drink.brix;
+            state.temp = drink.defaultTemp;
+            state.pressure = drink.defaultBar;
+            state.targetGL = drink.targetGL;
+
+            // Update button borders
+            els.drinkBtns.forEach(btn => {
+                const btnKey = btn.getAttribute('data-drink');
+                btn.className = 'drink-btn group text-left p-3.5 rounded-2xl border-2 bg-white shadow-sm transition-all ' +
+                    (btnKey === 'custom' ? 'col-span-2 sm:col-span-1 ' : '') +
+                    (btnKey === key ? drink.borderClass : 'border-transparent hover:border-slate-300');
+            });
+
+            updateUI();
+        }
+
+        // Switch Mode ('lab' vs 'sat')
+        function setMode(mode) {
+            state.mode = mode;
+            if (mode === 'lab') {
+                els.modeLabBtn.classList.add('tab-active');
+                els.modeLabBtn.classList.remove('text-slate-600');
+                els.modeSatBtn.classList.remove('tab-active');
+                els.modeSatBtn.classList.add('text-slate-600');
+
+                els.pressureGroup.classList.remove('hidden');
+                els.targetCo2Group.classList.add('hidden');
+                els.labResultsView.classList.remove('hidden');
+                els.satResultsView.classList.add('hidden');
+
+                els.inputPanelTitle.textContent = 'Ölçeg görkezijilerini giriziň';
+                els.inputPanelDesc.textContent = 'Çüýşedäki manometr basyşyny, suwuklygyň temperaturasyny we Brix derejesini saýlaň.';
+                els.resultCardTitle.textContent = 'Hasaplanan CO₂ Mukdary';
+            } else {
+                els.modeSatBtn.classList.add('tab-active');
+                els.modeSatBtn.classList.remove('text-slate-600');
+                els.modeLabBtn.classList.remove('tab-active');
+                els.modeLabBtn.classList.add('text-slate-600');
+
+                els.pressureGroup.classList.add('hidden');
+                els.targetCo2Group.classList.remove('hidden');
+                els.labResultsView.classList.add('hidden');
+                els.satResultsView.classList.remove('hidden');
+
+                els.inputPanelTitle.textContent = 'Önümçilik maksadyny giriziň';
+                els.inputPanelDesc.textContent = 'Gerekli CO₂ mukdaryny (g/l), suwuň temperaturasyny we şerbetiň Brix derejesini saýlaň.';
+                els.resultCardTitle.textContent = 'Saturator Basyş Sazlamasy';
+            }
+            updateUI();
+        }
+
+        // Event Listeners for Drink Buttons
+        els.drinkBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectDrink(btn.getAttribute('data-drink'));
+            });
+        });
+
+        // Mode Switcher Listeners
+        els.modeLabBtn.addEventListener('click', () => setMode('lab'));
+        els.modeSatBtn.addEventListener('click', () => setMode('sat'));
+
+        // Input Binding Helper
+        function bindInput(numEl, sliderEl, stateKey, min, max) {
+            sliderEl.addEventListener('input', () => {
+                state[stateKey] = parseFloat(sliderEl.value);
+                updateUI();
+            });
+            numEl.addEventListener('input', () => {
+                let val = parseFloat(numEl.value);
+                if (!isNaN(val)) {
+                    val = Math.min(max, Math.max(min, val));
+                    state[stateKey] = val;
+                    sliderEl.value = val;
+                    // Update results without overwriting user's active typing
+                    const drink = DRINKS[state.drinkKey];
+                    if (state.mode === 'lab') {
+                        const res = calculateFromPressure(state.pressure, state.temp, state.brix);
+                        els.resGl.textContent = fmt(res.gl, 2);
+                        els.resKgM3.textContent = `${fmt(res.gl, 2)} kg / 1000 L`;
+                        els.resGv.textContent = fmt(res.gv, 2);
+                    } else {
+                        const res = calculateRequiredPressure(state.targetGL, state.temp, state.brix);
+                        els.resEqBar.textContent = fmt(res.eqBar, 2);
+                        els.resOpBar.textContent = fmt(res.opBar, 2);
+                    }
+                    renderMatrix();
+                }
+            });
+            numEl.addEventListener('blur', () => {
+                let val = parseFloat(numEl.value);
+                if (isNaN(val)) val = min;
+                state[stateKey] = Math.min(max, Math.max(min, val));
+                updateUI();
+            });
+        }
+
+        bindInput(els.pressureNum, els.pressureSlider, 'pressure', 0, 6);
+        bindInput(els.co2Num, els.co2Slider, 'targetGL', 1, 11);
+        bindInput(els.tempNum, els.tempSlider, 'temp', 0, 30);
+        bindInput(els.brixNum, els.brixSlider, 'brix', 0, 20);
+
+        els.resetBtn.addEventListener('click', () => {
+            selectDrink(state.drinkKey);
+        });
+
+        // Initialize on load
+        selectDrink('cola');
+    </script>
+</body>
+</html>
